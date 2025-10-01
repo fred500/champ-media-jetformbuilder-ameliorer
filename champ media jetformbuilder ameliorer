@@ -1,0 +1,446 @@
+<style>
+    :root{
+  --jf-bg: rgba(255,255,255,0.92);
+  --jf-border: #e6e9ef;
+  --jf-primary: #ff2f66; /* bouton principal (tu peux remplacer par ton gradient) */
+  --jf-accent: #005dff;
+  --jf-radius: 18px;
+  --jf-shadow: 0 10px 30px rgba(12,20,40,0.08);
+  --jf-gap: 18px;
+  --jf-text: #1f2937;
+  --jf-muted: #6b7280;
+}
+
+/* Container moderne - style app native */
+.jet-form-builder__field-wrap.jet-form-builder-file-upload {
+  background: var(--jf-bg) !important;
+  backdrop-filter: blur(8px);
+  border: 1.5px dashed var(--jf-border) !important;
+  padding: 28px !important;
+  text-align: center;
+  position: relative;
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--jf-radius) !important;
+  transition: transform .28s cubic-bezier(.2,.9,.2,1), box-shadow .28s ease, border-color .2s ease;
+  box-shadow: var(--jf-shadow);
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Hover/drag state */
+.jet-form-builder__field-wrap.jet-form-builder-file-upload.dragover {
+  border-color: rgba(0,93,255,0.95) !important;
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 20px 40px rgba(2,6,23,0.08);
+  background: linear-gradient(180deg, rgba(0,93,255,0.02), var(--jf-bg));
+}
+
+/* Upper content (icon + heading) */
+.drag-drop-text {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  margin-bottom: var(--jf-gap);
+  color: var(--jf-text);
+  font-weight:700;
+  font-size:18px;
+  line-height:1.05;
+  text-align:center;
+}
+
+/* SVG icon wrapper */
+.drag-drop-text .icon {
+  width:64px;
+  height:64px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:12px;
+  background:linear-gradient(180deg, rgba(0,0,0,0.03), rgba(0,0,0,0.01));
+  box-shadow: 0 8px 18px rgba(2,6,23,0.04);
+}
+
+/* small subtitle */
+.allowed-mime-types, .or-text {
+  color: var(--jf-muted);
+  font-size:13px;
+  margin-bottom:8px;
+}
+
+/* Action button */
+.addfile {
+  -webkit-appearance:none;
+  appearance:none;
+  border: none;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, var(--jf-primary), #ff6a8a);
+  color: #fff;
+  font-size:15px;
+  font-weight:700;
+  border-radius: 14px;
+  cursor:pointer;
+  margin-top: 8px;
+  transition: transform .18s ease, box-shadow .18s ease;
+  box-shadow: 0 12px 30px rgba(255,47,102,0.18);
+}
+.addfile:focus { outline: 3px solid rgba(255,47,102,0.12); }
+.addfile:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(255,47,102,0.2); }
+
+/* hidden native input but still accessible for keyboard */
+.jet-form-builder-file-upload__input {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+/* Label small */
+.labeladdfile {
+  margin-top:12px;
+  font-weight:600;
+  color:var(--jf-text);
+  font-size:14px;
+  padding:6px 10px;
+  border-radius:10px;
+  background:transparent;
+  display:inline-block;
+}
+
+/* Uploaded files grid / preview */
+.upload-preview {
+  width:100%;
+  margin-top:18px;
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap:12px;
+  align-items:start;
+}
+
+/* Each preview card */
+.upload-preview .preview-card {
+  position:relative;
+  border-radius:12px;
+  overflow:hidden;
+  min-height:80px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.01));
+  box-shadow: 0 8px 18px rgba(2,6,23,0.04);
+  transition: transform .18s ease;
+}
+.upload-preview .preview-card:hover { transform: translateY(-6px); }
+
+/* thumbnail */
+.preview-card img, .preview-card video {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+/* overlay info */
+.preview-meta {
+  position:absolute;
+  left:10px;
+  bottom:10px;
+  right:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  color:#fff;
+  text-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  font-size:12px;
+}
+
+/* remove button */
+.preview-remove {
+  background: rgba(0,0,0,0.45);
+  border:none;
+  padding:6px;
+  border-radius:8px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* play icon for videos */
+.preview-play {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:54px;
+  height:54px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: linear-gradient(180deg, rgba(0,0,0,0.5), rgba(0,0,0,0.35));
+  box-shadow:0 8px 24px rgba(0,0,0,0.3);
+}
+
+/* small filename under previews on small screens */
+.preview-filename {
+  font-size:12px;
+  color:var(--jf-muted);
+  margin-top:8px;
+  text-align:center;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* status pill when files present */
+.files-uploaded {
+  background: linear-gradient(180deg,#08c77c,#05a86a) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 26px rgba(9,184,114,0.18);
+}
+
+/* empty states hidden utility */
+.hidden { display:none !important; }
+
+/* Responsiveness */
+@media (max-width: 1024px) {
+  .upload-preview { grid-template-columns: repeat(3, 1fr); }
+  .drag-drop-text .icon { width:56px; height:56px; }
+}
+
+@media (max-width: 680px) {
+  .jet-form-builder__field-wrap.jet-form-builder-file-upload { padding:22px !important; border-radius:12px; }
+  .drag-drop-text { font-size:16px; }
+  .upload-preview { grid-template-columns: repeat(2,1fr); gap:10px; }
+  .addfile { padding:12px 20px; width:100%; font-size:15px; border-radius:12px; }
+  .drag-drop-text .icon { width:48px; height:48px; }
+}
+
+@media (max-width: 420px) {
+  .upload-preview { grid-template-columns: repeat(1,1fr); }
+  .drag-drop-text { font-size:15px; }
+}
+
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+  const { addAction } = window.JetPlugins?.hooks || { addAction: ()=>{} };
+
+  addAction('jet.fb.input.makeReactive', 'enhanced-upload-ui', function(input) {
+    if (!input?.nodes?.length) return;
+    const $ = jQuery;
+    const uploadedInput = $(input.nodes[0]);
+    if (!uploadedInput.hasClass('jet-form-builder-file-upload__input')) return;
+
+    const fields = uploadedInput.closest('.jet-form-builder-file-upload__fields');
+    const fieldWrap = fields.closest('.jet-form-builder__field-wrap.jet-form-builder-file-upload');
+
+    // build UI only once
+    if (!fields.find('.drag-drop-text').length) {
+      const svgIcon = `
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" focusable="false">
+          <path d="M12 2L8 5h3v6h2V5h3l-4-3zM5 9h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9z" fill="currentColor" />
+        </svg>
+      `;
+      fields.prepend(`
+        <div class="drag-drop-text" aria-hidden="false">
+          <div class="icon" aria-hidden="true">${svgIcon}</div>
+          <div class="drag-title">Sélectionne un média à importer</div>
+          <div class="drag-sub">Ou fais-la glisser et dépose-la ici</div>
+        </div>
+        <div class="allowed-mime-types">Fichiers pris en charge: <span class="formats"></span></div>
+        <div class="or-text">OU</div>
+      `);
+      fields.append(`<input type="button" class="addfile" value="Sélectionner un media" aria-label="Choisir un fichier">`);
+      fields.append(`<div class="labeladdfile" aria-live="polite">Aucun fichier</div>`);
+      fields.append(`<div class="upload-preview" aria-live="polite"></div>`);
+    }
+
+    const formats = fields.find('.formats');
+    const buttonAdd = fields.find('.addfile');
+    const labelAdd = fields.find('.labeladdfile');
+    const previewGrid = fields.find('.upload-preview');
+    const dragText = fields.find('.drag-drop-text');
+    const allowedTypes = (uploadedInput.attr('accept') || '').split(',').map(s => s.trim()).filter(Boolean);
+    formats.text(allowedTypes.map(t => t.replace(/image\//,'').replace(/video\//,'')).join(', ') || 'Tous');
+
+    // hide native input but keep accessible
+    uploadedInput.css({position:'absolute', left:'-9999px', width:'1px', height:'1px', overflow:'hidden'});
+
+    // keyboard access: pressing enter/space on button triggers file dialog
+    buttonAdd.on('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        uploadedInput.trigger('click');
+      }
+    });
+
+    buttonAdd.on('click', function(){
+      uploadedInput.trigger('click');
+    });
+
+    // helper : readable file size
+    function readableSize(bytes){
+      if (bytes < 1024) return bytes + ' B';
+      const units = ['KB','MB','GB'];
+      let u = -1;
+      do {
+        bytes = bytes / 1024;
+        u++;
+      } while (bytes >= 1024 && u < units.length -1);
+      return bytes.toFixed(1) + ' ' + units[u];
+    }
+
+    // create preview card
+    function createPreview(file, index){
+      const url = URL.createObjectURL(file);
+      const isImage = file.type.startsWith('image/');
+      const isVideo = file.type.startsWith('video/');
+      const $card = $(`
+        <div class="preview-card" data-index="${index}" tabindex="0" role="group" aria-label="${file.name}">
+        </div>
+      `);
+      if (isImage){
+        $card.append(`<img src="${url}" alt="${file.name} preview" loading="lazy">`);
+      } else if (isVideo){
+        $card.append(`<video src="${url}" muted playsinline preload="metadata"></video>`);
+        $card.append(`<div class="preview-play" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+                      </div>`);
+      } else {
+        // generic icon for other types
+        $card.append(`<div style="padding:12px;color:var(--jf-muted)">${file.name.split('.').pop().toUpperCase()}</div>`);
+      }
+
+      const meta = $(`<div class="preview-meta"><span class="filename">${file.name}</span><button class="preview-remove" aria-label="Supprimer ${file.name}">&times;</button></div>`);
+      $card.append(meta);
+      previewGrid.prepend($card);
+
+      // remove handler
+      meta.find('.preview-remove').on('click', function(e){
+        e.stopPropagation();
+        removeFile(index);
+      });
+      // click on card for video play preview (open in new tab)
+      $card.on('click keypress', function(e){
+        if ((e.type === 'click') || (e.type === 'keypress' && (e.key === 'Enter' || e.key === ' '))){
+          if (isVideo) {
+            window.open(url, '_blank');
+          } else if (isImage) {
+            // open image in new tab
+            window.open(url, '_blank');
+          }
+        }
+      });
+    }
+
+    // update UI from input.files
+    function renderPreviews(){
+      previewGrid.empty();
+      const files = uploadedInput[0].files;
+      if (!files || files.length === 0) {
+        labelAdd.text('Aucun fichier');
+        labelAdd.removeClass('files-uploaded');
+        dragText.removeClass('hidden');
+        return;
+      }
+      dragText.addClass('hidden');
+      labelAdd.text(`Fichiers uploadés (${files.length})`).addClass('files-uploaded');
+      // create previews (most recent first)
+      for (let i = files.length - 1; i >= 0; i--){
+        try { createPreview(files[i], i); } catch(e){ console.warn('preview error', e); }
+      }
+    }
+
+    // Remove file by index (rebuild DataTransfer)
+    function removeFile(removeIndex){
+      const dt = new DataTransfer();
+      const originalFiles = uploadedInput[0].files;
+      for (let i = 0; i < originalFiles.length; i++){
+        if (i === removeIndex) continue;
+        dt.items.add(originalFiles[i]);
+      }
+      uploadedInput[0].files = dt.files;
+      // trigger change event and rerender
+      const ev = new Event('change', { bubbles: true });
+      uploadedInput[0].dispatchEvent(ev);
+      renderPreviews();
+    }
+
+    // drag events on wrapper
+    fieldWrap.on('dragover', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      fieldWrap.addClass('dragover');
+    });
+    fieldWrap.on('dragleave drop', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      fieldWrap.removeClass('dragover');
+    });
+
+    // handle drop - merge files and dedupe
+    fieldWrap.on('drop', function(event){
+      const dtData = event.originalEvent?.dataTransfer;
+      if (!dtData) return;
+      const droppedFiles = dtData.files;
+      // create DataTransfer to merge old + new without duplicates
+      const dt = new DataTransfer();
+      // add existing
+      for (let i = 0; i < uploadedInput[0].files.length; i++){
+        dt.items.add(uploadedInput[0].files[i]);
+      }
+      // add dropped (skip duplicates)
+      for (let i = 0; i < droppedFiles.length; i++){
+        const f = droppedFiles[i];
+        let found = false;
+        for (let j = 0; j < dt.files.length; j++){
+          const g = dt.files[j];
+          if (g.name === f.name && g.size === f.size && g.lastModified === f.lastModified && g.type === f.type) { found = true; break; }
+        }
+        if (!found) dt.items.add(f);
+      }
+      uploadedInput[0].files = dt.files;
+      uploadedInput[0].dispatchEvent(new Event('change', { bubbles: true }));
+      renderPreviews();
+    });
+
+    // on native input change
+    uploadedInput.on('change', function(){
+      // small validation: jetformbuilder may add error nodes; wait a tick then render
+      setTimeout(() => {
+        const error = fields.closest('.jet-form-builder-row.field-has-error').find('.error-message').text().trim();
+        if (error) {
+          // preserve UX: show alert and reset files only if necessary
+          if (confirm(error + "\n\nVoulez-vous réinitialiser le fichier ?")) {
+            uploadedInput.val('');
+            uploadedInput[0].files = new DataTransfer().files;
+            renderPreviews();
+          }
+          return;
+        }
+        renderPreviews();
+      }, 100);
+    });
+
+    // when jetformbuilder writes value (reactive), reflect it
+    if (input.value && typeof input.value.watch === 'function') {
+      input.value.watch(function(){
+        renderPreviews();
+      });
+    }
+
+    // initial render
+    renderPreviews();
+  });
+});
+
+</script>
